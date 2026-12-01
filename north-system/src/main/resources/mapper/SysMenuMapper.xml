@@ -33,4 +33,126 @@
           AND m.menu_type IN ('M', 'C')
         ORDER BY m.parent_id, m.sort_order, m.menu_id
     </select>
+
+    <select id="selectMenuList"
+            parameterType="com.north.system.domain.SysMenu"
+            resultType="com.north.system.domain.SysMenu">
+        SELECT menu_id,
+        parent_id,
+        menu_name,
+        menu_type,
+        path,
+        component,
+        perms,
+        icon,
+        sort_order,
+        visible,
+        status
+        FROM sys_menu
+        <where>
+            <if test="menuName != null and menuName != ''">
+                AND menu_name LIKE CONCAT('%', #{menuName}, '%')
+            </if>
+            <if test="visible != null and visible != ''">
+                AND visible = #{visible}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY parent_id, sort_order, menu_id
+    </select>
+
+
+    <select id="selectMenuById"
+            parameterType="long"
+            resultType="com.north.system.domain.SysMenu">
+        SELECT menu_id,
+               parent_id,
+               menu_name,
+               menu_type,
+               path,
+               component,
+               perms,
+               icon,
+               sort_order,
+               visible,
+               status
+        FROM sys_menu
+        WHERE menu_id = #{menuId}
+    </select>
+
+    <select id="selectMenuListByUserId"
+            parameterType="long"
+            resultType="com.north.system.domain.SysMenu">
+        SELECT DISTINCT
+            m.menu_id,
+            m.parent_id,
+            m.menu_name,
+            m.menu_type,
+            m.path,
+            m.component,
+            m.perms,
+            m.icon,
+            m.sort_order,
+            m.visible,
+            m.status
+        FROM sys_menu m
+                 JOIN sys_role_menu rm ON rm.menu_id = m.menu_id
+                 JOIN sys_user_role ur ON ur.role_id = rm.role_id
+        WHERE ur.user_id = #{userId}
+          AND m.status = '0'
+        ORDER BY m.parent_id, m.sort_order, m.menu_id
+    </select>
+
+
+    <insert id="insertMenu"
+            parameterType="com.north.system.domain.SysMenu"
+            useGeneratedKeys="true"
+            keyProperty="menuId">
+        INSERT INTO sys_menu (
+            parent_id, menu_name, menu_type, path, component,
+            perms, icon, sort_order, visible, status
+        ) VALUES (
+                     #{parentId}, #{menuName}, #{menuType}, #{path}, #{component},
+                     #{perms}, #{icon}, #{sortOrder}, #{visible}, #{status}
+                 )
+    </insert>
+
+    <update id="updateMenu"
+            parameterType="com.north.system.domain.SysMenu">
+        UPDATE sys_menu
+        SET parent_id = #{parentId},
+            menu_name = #{menuName},
+            menu_type = #{menuType},
+            path = #{path},
+            component = #{component},
+            perms = #{perms},
+            icon = #{icon},
+            sort_order = #{sortOrder},
+            visible = #{visible},
+            status = #{status}
+        WHERE menu_id = #{menuId}
+    </update>
+
+    <delete id="deleteMenuById" parameterType="long">
+        DELETE FROM sys_menu WHERE menu_id = #{menuId}
+    </delete>
+
+    <select id="countMenuByParentId" parameterType="long" resultType="int">
+        SELECT COUNT(1) FROM sys_menu WHERE parent_id = #{menuId}
+    </select>
+
+    <select id="countRoleMenuByMenuId" parameterType="long" resultType="int">
+        SELECT COUNT(1) FROM sys_role_menu WHERE menu_id = #{menuId}
+    </select>
+
+    <select id="selectMenuIdsByRoleId"
+            parameterType="long"
+            resultType="long">
+        SELECT menu_id
+        FROM sys_role_menu
+        WHERE role_id = #{roleId}
+        ORDER BY menu_id
+    </select>
 </mapper>

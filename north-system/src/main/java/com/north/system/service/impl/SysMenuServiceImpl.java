@@ -108,4 +108,78 @@ public class SysMenuServiceImpl implements SysMenuService {
 
         return path;
     }
+
+    @Override
+    public List<SysMenu> selectMenuList(SysMenu menu, Long userId) {
+        return sysMenuMapper.selectMenuList(menu);
+    }
+
+    @Override
+    public SysMenu selectMenuById(Long menuId) {
+        return sysMenuMapper.selectMenuById(menuId);
+    }
+
+    @Override
+    public List<SysMenu> buildMenuTreeSelect(List<SysMenu> menus) {
+        return buildMenuTree(menus, MENU_ROOT_ID);
+    }
+
+    @Override
+    public int insertMenu(SysMenu menu) {
+        validateMenu(menu);
+        return sysMenuMapper.insertMenu(menu);
+    }
+
+    @Override
+    public int updateMenu(SysMenu menu) {
+        if (menu.getMenuId() == null) {
+            throw new IllegalArgumentException("菜单ID不能为空");
+        }
+        validateMenu(menu);
+        return sysMenuMapper.updateMenu(menu);
+    }
+
+    @Override
+    public int deleteMenuById(Long menuId) {
+        if (sysMenuMapper.countMenuByParentId(menuId) > 0) {
+            throw new IllegalArgumentException("存在子菜单，不允许删除");
+        }
+        if (sysMenuMapper.countRoleMenuByMenuId(menuId) > 0) {
+            throw new IllegalArgumentException("菜单已分配角色，不允许删除");
+        }
+        return sysMenuMapper.deleteMenuById(menuId);
+    }
+
+    @Override
+    public List<Long> selectMenuIdsByRoleId(Long roleId) {
+        if (roleId == null || roleId <= 0) {
+            throw new IllegalArgumentException("角色ID不合法");
+        }
+        return sysMenuMapper.selectMenuIdsByRoleId(roleId);
+    }
+
+    private void validateMenu(SysMenu menu) {
+        if (menu == null) {
+            throw new IllegalArgumentException("菜单不能为空");
+        }
+
+        if (menu.getMenuName() == null || menu.getMenuName().isBlank()) {
+            throw new IllegalArgumentException("菜单名称不能为空");
+        }
+
+        if (menu.getParentId() == null) {
+            throw new IllegalArgumentException("上级菜单不能为空");
+        }
+
+        if (!"M".equals(menu.getMenuType())
+                && !"C".equals(menu.getMenuType())
+                && !"F".equals(menu.getMenuType())) {
+            throw new IllegalArgumentException("菜单类型不合法");
+        }
+
+        if ("C".equals(menu.getMenuType())
+                && (menu.getPath() == null || menu.getPath().isBlank())) {
+            throw new IllegalArgumentException("菜单路由地址不能为空");
+        }
+    }
 }
